@@ -263,7 +263,7 @@ const SIDE=['Du','Gegner'];
 const TL={grass:'G',fire:'R',water:'W',lightning:'L',psychic:'P',fighting:'F',darkness:'D',metal:'M'};
 const FL=['hand','discard','deck','prizes'];
 const ent=i=>PS[i]?PS[i].entries:[];
-const top=sl=>sl.st[sl.st.length-1];
+const topS=sl=>sl.st[sl.st.length-1];
 const mkSlot=c=>({st:[c],en:[],dmg:0,t:TN});
 const hpOf=c=>(c.cb&&c.cb.hp)||0;
 const hpD=(x,y)=>hpOf(y)-hpOf(x);
@@ -303,15 +303,15 @@ function mk(i){
 function botSetup(){
   const b=GS[1];if(!b)return;
   b.hand.filter(isBas).sort(hpD).slice(0,6).forEach((c,i)=>{b.hand.splice(b.hand.indexOf(c),1);if(i===0)b.active=mkSlot(c);else b.bench.push(mkSlot(c))});
-  log('Gegner: Aufbau – '+(b.active?top(b.active).name+' aktiv, '+b.bench.length+' auf der Bank':'kein Basis-Pokémon'));
+  log('Gegner: Aufbau – '+(b.active?topS(b.active).name+' aktiv, '+b.bench.length+' auf der Bank':'kein Basis-Pokémon'));
 }
 function fNew(){GS=[mk(0),mk(1)];if(!GS[FS])FS=GS[0]?0:1;G=GS[FS];H=[];SEL=null;DV=false;WIN=null;TN=0;LOG=[];if(BOT&&GS[1])botSetup();rg()}
 function fSide(i){if(i===FS||!GS[i])return;FS=i;G=GS[i];SEL=null;DV=false;rg()}
 function selC(z,i){SEL=(SEL&&SEL.z===z&&SEL.i===i)?null:{z,i};rg()}
 function selCard(){
   if(!G||!SEL)return null;
-  if(SEL.z==='active')return G.active?{sl:G.active,c:top(G.active)}:null;
-  if(SEL.z==='bench')return G.bench[SEL.i]?{sl:G.bench[SEL.i],c:top(G.bench[SEL.i])}:null;
+  if(SEL.z==='active')return G.active?{sl:G.active,c:topS(G.active)}:null;
+  if(SEL.z==='bench')return G.bench[SEL.i]?{sl:G.bench[SEL.i],c:topS(G.bench[SEL.i])}:null;
   const c=G[SEL.z]&&G[SEL.z][SEL.i];return c?{c}:null;
 }
 /* Karten bewegen */
@@ -334,33 +334,33 @@ function evolve(z,i,candy){
   if(candy&&!G.hand.some(x=>/^rare candy/i.test(x.name)))return;
   snap();G[SEL.z].splice(SEL.i,1);
   if(candy){const k=G.hand.findIndex(x=>/^rare candy/i.test(x.name));G.discard.push(G.hand.splice(k,1)[0])}
-  log(SIDE[FS]+': '+top(sl).name+' → '+s.c.name+(candy?' (Rare Candy)':''));
+  log(SIDE[FS]+': '+topS(sl).name+' → '+s.c.name+(candy?' (Rare Candy)':''));
   sl.st.push(s.c);sl.ev=TN;SEL=null;rg();
 }
 function attach(z,i){
   const s=selCard(),sl=slotAt(G,z,i);if(!s||s.sl||!sl)return;
-  snap();G[SEL.z].splice(SEL.i,1);sl.en.push(s.c);log(SIDE[FS]+': '+s.c.name+' an '+top(sl).name);SEL=null;rg();
+  snap();G[SEL.z].splice(SEL.i,1);sl.en.push(s.c);log(SIDE[FS]+': '+s.c.name+' an '+topS(sl).name);SEL=null;rg();
 }
 function swapFree(i){
   const sl=G.bench[i];if(!sl)return;snap();
   if(G.active)G.bench[i]=G.active;else G.bench.splice(i,1);
-  G.active=sl;log(SIDE[FS]+': '+top(sl).name+' ins Aktive');SEL=null;rg();
+  G.active=sl;log(SIDE[FS]+': '+topS(sl).name+' ins Aktive');SEL=null;rg();
 }
 function retreat(i){
   const sl=G.bench[i],a=G.active;if(!sl||!a)return;
-  const rt=(top(a).cb&&top(a).cb.rt)||0;if(a.en.length<rt)return;
+  const rt=(topS(a).cb&&topS(a).cb.rt)||0;if(a.en.length<rt)return;
   snap();a.en.splice(0,rt).forEach(c=>G.discard.push(c));
-  G.bench[i]=a;G.active=sl;log(SIDE[FS]+': Rückzug → '+top(sl).name);SEL=null;rg();
+  G.bench[i]=a;G.active=sl;log(SIDE[FS]+': Rückzug → '+topS(sl).name);SEL=null;rg();
 }
 function dmgAdj(d){const s=selCard();if(!s||!s.sl)return;snap();s.sl.dmg=Math.max(0,s.sl.dmg+d);rg()}
 function autoPromote(side){
   const g=GS[side];if(!g||g.active||!g.bench.length)return;
-  let bi=0,bv=-1;g.bench.forEach((s,i)=>{const v=hpOf(top(s))-s.dmg;if(v>bv){bv=v;bi=i}});
-  g.active=g.bench.splice(bi,1)[0];log(SIDE[side]+': '+top(g.active).name+' ins Aktive');
+  let bi=0,bv=-1;g.bench.forEach((s,i)=>{const v=hpOf(topS(s))-s.dmg;if(v>bv){bv=v;bi=i}});
+  g.active=g.bench.splice(bi,1)[0];log(SIDE[side]+': '+topS(g.active).name+' ins Aktive');
 }
 function koSlot(side,z,i,np){
   const g=GS[side],o=GS[1-side],sl=slotAt(g,z,i);if(!sl)return;
-  const nm=top(sl).name,n=pz(top(sl));
+  const nm=topS(sl).name,n=pz(topS(sl));
   sl.st.concat(sl.en).forEach(c=>g.discard.push(c));
   if(z==='active')g.active=null;else g.bench.splice(i,1);
   if(!np){
@@ -376,9 +376,9 @@ function koSlot(side,z,i,np){
 function koSel(np){if(!SEL||!G||!selCard())return;snap();koSlot(FS,SEL.z,SEL.i,np);SEL=null;rg()}
 function doAttack(side,ai){
   const g=GS[side],o=GS[1-side];if(!g||!o||!g.active)return;
-  const t=top(g.active),a=((t.cb&&t.cb.atk)||[])[ai];if(!a)return;
+  const t=topS(g.active),a=((t.cb&&t.cb.atk)||[])[ai];if(!a)return;
   if(!o.active){log(SIDE[side]+': '+t.name+' – '+a.n+' (kein Ziel)');return}
-  const dt=top(o.active);let d=a.d,wk='';
+  const dt=topS(o.active);let d=a.d,wk='';
   if(d>0&&dt.cb&&t.cb&&dt.cb.wk.some(x=>x&&t.cb.ty.includes(x))){d*=2;wk=' (Schwäche ×2)'}
   o.active.dmg+=d;
   log(SIDE[side]+': '+t.name+' – '+a.n+(d?': '+d+' Schaden'+wk:' (kein Schaden, Effekt nicht abgebildet)'));
@@ -396,28 +396,28 @@ function botTurn(ns){
   b.hand.push(b.deck.shift());
   if(!b.active){
     if(b.bench.length)autoPromote(1);
-    else{const i=b.hand.findIndex(isBas);if(i<0){WIN=0;log('Gegner hat kein Pokémon – Du gewinnst');return}b.active=mkSlot(b.hand.splice(i,1)[0]);log('Gegner: '+top(b.active).name+' ins Aktive')}
+    else{const i=b.hand.findIndex(isBas);if(i<0){WIN=0;log('Gegner hat kein Pokémon – Du gewinnst');return}b.active=mkSlot(b.hand.splice(i,1)[0]);log('Gegner: '+topS(b.active).name+' ins Aktive')}
   }
   b.hand.filter(isBas).sort(hpD).forEach(c=>{if(b.bench.length<5){b.hand.splice(b.hand.indexOf(c),1);b.bench.push(mkSlot(c));log('Gegner: '+c.name+' auf die Bank')}});
   const slots=()=>[b.active,...b.bench].filter(Boolean);
   b.hand.filter(c=>c.type==='Pokémon'&&c.from&&c.stage&&!/^basic/i.test(c.stage)).forEach(c=>{
-    const sl=slots().find(x=>x.t<TN&&x.ev!==TN&&nz(top(x).name)===nz(c.from));
-    if(sl){b.hand.splice(b.hand.indexOf(c),1);log('Gegner: '+top(sl).name+' → '+c.name);sl.st.push(c);sl.ev=TN}
+    const sl=slots().find(x=>x.t<TN&&x.ev!==TN&&nz(topS(x).name)===nz(c.from));
+    if(sl){b.hand.splice(b.hand.indexOf(c),1);log('Gegner: '+topS(sl).name+' → '+c.name);sl.st.push(c);sl.ev=TN}
   });
   const ei=b.hand.findIndex(c=>c.type==='Energy');
   if(ei>=0){
     const c=b.hand[ei];let best=null,bs=-1;
-    slots().forEach(sl=>{const atk=(top(sl).cb&&top(sl).cb.atk)||[];
+    slots().forEach(sl=>{const atk=(topS(sl).cb&&topS(sl).cb.atk)||[];
       const before=atk.some(a=>a.d&&canPay(sl.en,a.c)),after=atk.some(a=>a.d&&canPay(sl.en.concat([c]),a.c));
       const sc=(after&&!before?10:0)+(sl===b.active?2:0)+(after?1:0);if(sc>bs){bs=sc;best=sl}});
-    b.hand.splice(ei,1);best.en.push(c);log('Gegner: '+c.name+' an '+top(best).name);
+    b.hand.splice(ei,1);best.en.push(c);log('Gegner: '+c.name+' an '+topS(best).name);
   }
-  const bestAtk=sl=>((top(sl).cb&&top(sl).cb.atk)||[]).map((a,i)=>({a,i})).filter(x=>x.a.d&&canPay(sl.en,x.a.c)).sort((x,y)=>y.a.d-x.a.d)[0];
+  const bestAtk=sl=>((topS(sl).cb&&topS(sl).cb.atk)||[]).map((a,i)=>({a,i})).filter(x=>x.a.d&&canPay(sl.en,x.a.c)).sort((x,y)=>y.a.d-x.a.d)[0];
   if(b.active&&!bestAtk(b.active)){
-    const bi=b.bench.findIndex(x=>bestAtk(x)),rt=(top(b.active).cb&&top(b.active).cb.rt)||0;
+    const bi=b.bench.findIndex(x=>bestAtk(x)),rt=(topS(b.active).cb&&topS(b.active).cb.rt)||0;
     if(bi>=0&&b.active.en.length>=rt){
       b.active.en.splice(0,rt).forEach(c=>b.discard.push(c));
-      const n=b.bench.splice(bi,1)[0];b.bench.push(b.active);b.active=n;log('Gegner: Rückzug → '+top(n).name);
+      const n=b.bench.splice(bi,1)[0];b.bench.push(b.active);b.active=n;log('Gegner: Rückzug → '+topS(n).name);
     }
   }
   if(b.active){const x=bestAtk(b.active);if(x)doAttack(1,x.i);else log('Gegner: kein Angriff möglich')}
@@ -454,7 +454,7 @@ function zonePics(z,hidden,idx){
     return`<div class="pic${hidden?' back':''}${on?' sel':''}" onclick="selC('${z}',${i})">${inner}</div>`}).join('')+'</div>';
 }
 function slotPic(sl,on,click){
-  const t=top(sl),hp=hpOf(t);
+  const t=topS(sl),hp=hpOf(t);
   const tag=(hp?Math.max(0,hp-sl.dmg)+'/'+hp+' HP':'HP ?')+' · ⚡'+sl.en.length+(sl.st.length>1?' · ×'+sl.st.length:'');
   const inner=(t.img?`<img src="${esc(t.img)}" alt="${esc(t.name)}" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(t.name))+`<span class="tag">${tag}</span>`;
   return`<div class="pic${on?' sel':''}" ${click?`onclick="${click}"`:''}>${inner}</div>`;
@@ -471,13 +471,13 @@ function vBar(){
   if(!s.sl){
     const isP=c.type==='Pokémon',isE=c.type==='Energy',evo=isP&&c.from&&!/^basic/i.test(c.stage||'');
     if(isBas(c)){h+=b('→ Aktiv',"place('active')",!!G.active)+b('→ Bank',"place('bench')",G.bench.length>=5)}
-    if(evo)T.forEach(([z,i,sl,n])=>{if(nz(top(sl).name)===nz(c.from))h+=b('Entwickeln: '+n,`evolve('${z}',${i})`)});
-    if(isP&&/stage 2/i.test(c.stage||'')&&G.hand.some(x=>/^rare candy/i.test(x.name)))T.forEach(([z,i,sl,n])=>{const t=top(sl);if(t.basic||/^basic/i.test(t.stage||''))h+=b('Rare Candy: '+n,`evolve('${z}',${i},1)`)});
+    if(evo)T.forEach(([z,i,sl,n])=>{if(nz(topS(sl).name)===nz(c.from))h+=b('Entwickeln: '+n,`evolve('${z}',${i})`)});
+    if(isP&&/stage 2/i.test(c.stage||'')&&G.hand.some(x=>/^rare candy/i.test(x.name)))T.forEach(([z,i,sl,n])=>{const t=topS(sl);if(t.basic||/^basic/i.test(t.stage||''))h+=b('Rare Candy: '+n,`evolve('${z}',${i},1)`)});
     if(isE)T.forEach(([z,i,sl,n])=>{h+=b('⚡ '+n,`attach('${z}',${i})`)});
     [['hand','Hand'],['discard','Ablage']].forEach(([z,n])=>{if(z!==SEL.z)h+=b(n,`mv('${z}')`)});
     h+=b('Deck oben',"mv('deck','top')")+b('Deck unten',"mv('deck','bottom')");
   }else{
-    const t=top(s.sl),atk=(t.cb&&t.cb.atk)||[];
+    const t=topS(s.sl),atk=(t.cb&&t.cb.atk)||[];
     if(SEL.z==='active'){
       atk.forEach((a,i)=>{h+=b(esc(a.n)+(a.d?' '+a.d:''),`doAtk(${i})`,!canPay(s.sl.en,a.c)||WIN!==null)});
       G.bench.forEach((x,i)=>{h+=b('Rückzug → Bank '+(i+1),`retreat(${i})`,s.sl.en.length<((t.cb&&t.cb.rt)||0))});
