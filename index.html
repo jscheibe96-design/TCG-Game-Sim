@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TCG Draw Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TCG Draw Lab</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--ln:#e2e8f0;--ac:#f59e0b;--on:#0f172a;--chip:#e2e8f0;--lnk:#0369a1;--bad:#dc2626;--ok:#16a34a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--ln:#334155;--chip:#334155;--lnk:#38bdf8;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--ln:#334155;--chip:#334155;--lnk:#38bdf8;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;max-width:640px;padding:10px 14px 60px}
+h1{font-size:22px;margin:6px 0}h2{font-size:15px;margin:0 0 6px}
+nav{display:flex;gap:6px;margin:8px 0;overflow-x:auto}
+nav button{flex:1 0 auto;padding:9px 12px;border:0;border-radius:10px;background:var(--card);color:var(--mut);font-weight:700;font-size:14px}
+nav button.on{background:var(--ac);color:var(--on)}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.btn{flex:1;padding:12px;border:0;border-radius:12px;background:var(--ac);color:var(--on);font-weight:800;font-size:15px}
+.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px}
+.between{display:flex;justify-content:space-between;align-items:center}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.pic{aspect-ratio:5/7;border-radius:6px;overflow:hidden;background:var(--chip);font-size:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;font-weight:600}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic.back{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-weight:800;font-size:18px}
+.nm{display:flex;align-items:center;gap:6px}.th{width:26px;aspect-ratio:5/7;object-fit:cover;border-radius:3px;flex:none}
+small{display:block;color:var(--mut);font-size:10px}
+.mut{color:var(--mut);font-size:12px;margin:6px 0}.lbl{color:var(--mut);font-size:12px;font-weight:700;margin:8px 0 4px}
+.bad{color:var(--bad);font-weight:700}.ok{color:var(--ok);font-weight:700}
+.l{color:var(--lnk);font-weight:700;background:none;border:0;padding:6px 0;font-size:14px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-size:11px;text-align:right;padding:4px}td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--ln)}
+th:first-child,td:first-child{text-align:left}td.hl{color:var(--ac);font-weight:800}
+textarea{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:10px;font:12px/1.4 Menlo,monospace}
+.step{width:38px;padding:6px 0;border:0;border-radius:8px;background:var(--ac);color:var(--on);font-weight:800;font-size:16px}
+.hint{color:var(--mut);text-align:center;margin:14px 0}
+.add{display:flex;gap:6px;margin:6px 0 8px}.add input,.add select{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:9px;font-size:16px}.add input{flex:1;min-width:0}
+.pic{cursor:pointer}.pic.sel{outline:3px solid var(--ac);outline-offset:-3px}.btn:disabled{opacity:.4}
+.bar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:8px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}.bar .mv{flex:none;padding:8px 10px;font-size:13px}
+.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;padding:9px;border:0;border-radius:10px;background:var(--card);color:var(--mut);font-weight:700;font-size:14px}.seg button.on{background:var(--ac);color:var(--on)}.seg button:disabled{opacity:.4}
+.pics.sm{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+.pic{position:relative}.tag{position:absolute;left:2px;right:2px;bottom:2px;background:rgba(15,23,42,.88);color:#fff;font-size:9px;line-height:1.2;border-radius:4px;padding:1px 2px;text-align:center;font-weight:700}
+@media(min-width:900px){body{max-width:1200px}.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}aside{position:sticky;top:10px}#dk{height:45vh}.mobonly{display:none}.pics{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}}
+</style>
+</head>
+<body>
+<h1>TCG Draw Lab</h1>
+<div class="seg" id="slots"></div>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+let DS=[{t:'',b:''},{t:'',b:''}],cur=0,PS=[null,null];
+try{DS[0].t=localStorage.getItem('tcg_deck')||'';DS[0].b=localStorage.getItem('tcg_basics')||'';DS[1].t=localStorage.getItem('tcg_deck2')||'';DS[1].b=localStorage.getItem('tcg_basics2')||''}catch(e){}
+let deckText=DS[0].t,basicsText=DS[0].b;
+const save=()=>{DS[cur]={t:deckText,b:basicsText};try{localStorage.setItem('tcg_deck',DS[0].t);localStorage.setItem('tcg_basics',DS[0].b);localStorage.setItem('tcg_deck2',DS[1].t);localStorage.setItem('tcg_basics2',DS[1].b)}catch(e){}};
+let tab='Test',autoMull=true,rev=false,T=null,B=[],O={},X=10,entries=[],cards=[];
+const TABS=['Test','10×','Analyse','Preise','Spielfeld','Deck'];
+const API='https://api.tcgdex.net/v2/en',cache={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=x=>(x*100).toFixed(1).replace('.',',')+' %';
+const lab=st=>/^basic/i.test(st)?'Basis':/^stage\s*1/i.test(st)?'Phase 1':/^stage\s*2/i.test(st)?'Phase 2':st;
+const sub=e=>[e.set,e.stage?lab(e.stage)+(e.from?' ← '+e.from:''):''].filter(Boolean).join(' · ');
+const nz=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/é/g,'e');
+
+function parseFor(dt,bt){
+  const bs=bt.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+  let sec='Trainer';const entries=[];
+  dt.split('\n').forEach(raw=>{
+    const l=raw.trim();if(!l||/^total/i.test(l))return;
+    if(!/^\d/.test(l)){const h=l.match(/^(pok[eé]mon|trainer|energy)/i);
+      if(h){const w=h[1].toLowerCase();sec=w.startsWith('pok')?'Pokémon':w.startsWith('train')?'Trainer':'Energy'}return}
+    const m=l.match(/^(\d+)\s*x?\s+(.+)$/i);if(!m)return;
+    const rest=m[2].trim(),nm=rest.match(/^(.*?)\s+([A-Za-z0-9]{2,5})\s+(\d+)$/),name=nm?nm[1]:rest;
+    entries.push({key:rest,name,set:nm?nm[2]+' '+nm[3]:'',count:+m[1],type:sec,manual:sec==='Pokémon'&&bs.includes(name.toLowerCase())});
+  });
+  entries.forEach(e=>{const c=cache[e.key]||{};e.img=c.img||'';e.src=c.src||'';e.stage=c.stage||'';e.from=c.from||'';e.cb=c.cb||null;e.basic=e.manual||!!c.basic});
+  return{entries,cards:entries.flatMap(e=>Array(e.count).fill(e))};
+}
+function parse(){const r=parseFor(deckText,basicsText);entries=r.entries;cards=r.cards;PS[cur]=r}
+function switchSlot(n){
+  if(n===cur)return;
+  DS[cur]={t:deckText,b:basicsText};cur=n;deckText=DS[n].t;basicsText=DS[n].b;
+  parse();T=null;B=[];O={};M={};MT=null;render();loadImages();
+}
+
+/* ---- Kartenbilder & Basis-Erkennung: pokemontcg.io (Set-Code + Nummer), Fallback TCGdex (Name) ---- */
+const COL={G:'Grass',R:'Fire',W:'Water',L:'Lightning',P:'Psychic',F:'Fighting',D:'Darkness',M:'Metal'};
+const TYM={Grass:'G',Fire:'R',Water:'W',Lightning:'L',Psychic:'P',Fighting:'F',Darkness:'D',Metal:'M',Colorless:'C',Dragon:'N',Fairy:'Y'};
+const ltr=a=>(a||[]).map(x=>TYM[x]||'C').join('');
+const dnum=x=>{const m=String(x==null?'':x).match(/\d+/);return m?+m[0]:0};
+const cbOf=x=>({hp:+x.hp||0,atk:(x.attacks||[]).map(a=>({n:a.name||'',c:ltr(a.cost),d:dnum(a.damage)})),wk:(x.weaknesses||[]).map(w=>TYM[w.type]||''),ty:(x.types||[]).map(t=>TYM[t]||''),rt:Array.isArray(x.retreatCost)?x.retreatCost.length:(+x.retreat||0)});
+async function jget(url,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const cget=k=>{try{return JSON.parse(localStorage.getItem('tcg_c3_'+k))}catch(_){return null}};
+const cset=(k,v)=>{try{localStorage.setItem('tcg_c3_'+k,JSON.stringify(v))}catch(_){}};
+async function viaPTCG(e){
+  const m=e.set.split(' ');if(m.length<2)return null;
+  const j=await jget('https://api.pokemontcg.io/v2/cards?pageSize=5&select=id,name,images,supertype,subtypes,evolvesFrom,hp,attacks,weaknesses,retreatCost,types&q='+encodeURIComponent('set.ptcgoCode:'+m[0]+' number:'+m[1]));
+  const c=(j.data||[])[0];if(!c||!c.images)return null;
+  if(e.type!=='Energy'&&!nz(c.name).includes(nz(e.name).split(' ')[0]))return null;
+  const pk=c.supertype==='Pokémon',st=pk?((c.subtypes||[]).find(x=>/^(basic|stage 1|stage 2|mega|vmax|vstar|break|level-up|restored|baby)/i.test(x))||''):'';
+  return{img:c.images.small,basic:pk&&/^basic/i.test(st),stage:st,from:c.evolvesFrom||'',cb:pk?cbOf(c):null,src:'pokemontcg.io'};
+}
+async function viaTCGdex(e){
+  const API='https://api.tcgdex.net/v2/en';
+  const num=parseInt((e.set.split(' ')[1]||''),10);
+  const a=e.name.replace(/\{(\w)\}/g,(x,t)=>COL[t]||t),b=a.replace(/^Basic\s+/i,'');
+  const okn=new Set([e.name,a,b].map(nz));
+  const q=e.name.search(/['’]/),ac=e.name.indexOf('é');
+  const cands=[...new Set([a,b,e.name,q>2?e.name.slice(0,q):'',ac>1?e.name.slice(0,ac):''].filter(Boolean))];
+  for(const n of cands){
+    try{
+      const L=await jget(API+'/cards?name='+encodeURIComponent(n));if(!Array.isArray(L))continue;
+      const ex=L.filter(x=>x.image&&okn.has(nz(x.name)));
+      const c=ex.find(x=>parseInt(x.localId,10)===num)||ex[0];if(!c)continue;
+      let stage='',from='',cb=null;
+      if(e.type==='Pokémon'){try{const d=await jget(API+'/cards/'+c.id);stage=d.stage||'';from=d.evolveFrom||'';cb=cbOf(d)}catch(_){}}
+      stage=stage.replace(/^stage\s*(\d)/i,'Stage $1');
+      return{img:c.image+'/low.webp',basic:/^basic/i.test(stage),stage,from,cb,src:'TCGdex'};
+    }catch(_){}
+  }
+  return null;
+}
+async function lookup(e){
+  if(cache[e.key])return cache[e.key];
+  const k=cget(e.key);if(k&&k.img)return cache[e.key]=k;
+  for(const f of[viaPTCG,viaTCGdex]){try{const r=await f(e);if(r&&r.img){cset(e.key,r);return cache[e.key]=r}}catch(_){}}
+  return cache[e.key]={img:'',basic:false,src:''};
+}
+let tok=0;
+async function loadImages(){
+  const my=++tok,list=[...(PS[0]?PS[0].entries:[]),...(PS[1]?PS[1].entries:[])];let i=0;
+  list.forEach(e=>{if(cache[e.key]&&!cache[e.key].img)delete cache[e.key]});
+  const w=async()=>{while(i<list.length){const e=list[i++];const r=await lookup(e);if(my!==tok)return;
+    e.img=r.img;e.src=r.src||'';e.stage=r.stage||'';e.from=r.from||'';e.cb=r.cb||null;e.basic=e.manual||r.basic;stat();refresh()}};
+  await Promise.all([w(),w(),w()]);
+}
+let rt;
+function refresh(){clearTimeout(rt);rt=setTimeout(()=>{const mn=document.getElementById('mn');
+  if(mn)mn.innerHTML=main();else if(tab!=='Deck')document.getElementById('app').innerHTML=main()},250)}
+function stat(){
+  const s=document.getElementById('st2'),s3=document.getElementById('st3');
+  if(s){const p=entries.filter(e=>e.src==='pokemontcg.io').length,t=entries.filter(e=>e.src==='TCGdex').length;
+    s.textContent=entries.length?entries.length+' verschiedene Karten · Bilder: '+entries.filter(e=>e.img).length+'/'+entries.length+' (pokemontcg.io: '+p+', TCGdex: '+t+') · Basis-Pokémon: '+cards.filter(c=>c.basic).length+' · Entwicklungen: '+cards.filter(c=>c.stage&&!/^basic/i.test(c.stage)).length:'Kopiere die Deckliste aus Pokémon TCG Live (Deck → Exportieren) und füge sie ein.'}
+  if(s3){const m=entries.filter(e=>!e.img&&cache[e.key]);s3.textContent=m.length?'Kein Bild gefunden: '+m.map(e=>e.name+(e.set?' ('+e.set+')':'')).join(', '):''}
+}
+
+/* ---- Spiel-Logik ---- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(){
+  if(cards.length<13)return{hand:[],prizes:[],deck:[],mull:0};
+  const hb=cards.some(c=>c.basic);let mull=0,s;
+  for(;;){s=shuffle(cards);if(!autoMull||!hb||s.slice(0,7).some(c=>c.basic)||mull>=100)break;mull++}
+  return{hand:s.slice(0,7),prizes:s.slice(7,13),deck:s.slice(13),mull};
+}
+const cnt=a=>{const m={};a.forEach(c=>m[c.key]=(m[c.key]||0)+1);return m};
+function atLeastOne(N,K,n){if(K<=0)return 0;if(n>=N-K+1)return 1;let p=1;for(let i=0;i<n;i++)p*=(N-K-i)/(N-i);return 1-p}
+
+/* ---- Darstellung ---- */
+function pics(a,hidden){
+  const s=hidden?a:a.slice().sort((x,y)=>x.type.localeCompare(y.type)||x.name.localeCompare(y.name));
+  return'<div class="pics">'+s.map(c=>hidden?'<div class="pic back">?</div>':c.img?`<div class="pic"><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" onerror="this.parentNode.textContent=this.alt"></div>`:`<div class="pic">${esc(c.name)}</div>`).join('')+'</div>';
+}
+function tbl(deck,prizes,rv){
+  const d=cnt(deck),p=cnt(prizes),n=deck.length+prizes.length;
+  const rows=entries.map(e=>{const a=d[e.key]||0,b=p[e.key]||0;return{e,a,b,real:deck.length?a/deck.length:0,pl:n?(a+b)/n:0}})
+    .sort((x,y)=>y.pl-x.pl||x.e.name.localeCompare(y.e.name));
+  return'<div class="sc"><table><tr><th>Karte</th>'+(rv?'<th>Deck</th><th>Prize</th><th>Echt</th>':'<th>Unbek.</th>')+'<th>Spieler</th></tr>'+
+    rows.map(r=>`<tr><td><div class="nm">${r.e.img?`<img class="th" src="${esc(r.e.img)}" loading="lazy" onerror="this.remove()">`:''}<span>${esc(r.e.name)}<small>${esc(sub(r.e))}</small></span></div></td>${rv?`<td>${r.a}</td><td>${r.b}</td><td>${pct(r.real)}</td>`:`<td>${r.a+r.b}</td>`}<td class="hl">${pct(r.pl)}</td></tr>`).join('')+'</table></div>';
+}
+const mullBtn=()=>`<button class="btn g" onclick="autoMull=!autoMull;render()">Mulligan: ${autoMull?'auto':'aus'}</button>`;
+const empty=()=>cards.length<13?`<div class="card"><h2>Noch kein Deck</h2><p class="mut">Füge zuerst eine Deckliste ein. Sie bleibt auf diesem Gerät gespeichert.</p><button class="btn mobonly" style="width:100%" onclick="tab='Deck';render()">Zum Deck-Tab</button></div>`:'';
+function vTest(){
+  if(cards.length<13)return empty();
+  let h=`<div class="row"><button class="btn" onclick="T=deal();render()">Neue Starthand</button>${mullBtn()}</div>`;
+  if(!T)return h+'<p class="hint">Tippe auf „Neue Starthand“.</p>';
+  const nb=!T.hand.some(c=>c.basic);
+  return h+`<div class="card"><h2>Hand (${T.hand.length})${T.mull?' · '+T.mull+' Mulligan(s)':''}</h2>${pics(T.hand)}${nb?'<p class="bad">Kein Basis-Pokémon auf der Hand!</p>':''}</div>
+  <div class="card"><div class="between"><h2>Preiskarten (${T.prizes.length})</h2><button class="l" onclick="rev=!rev;render()">${rev?'Verdecken':'Aufdecken'}</button></div>${pics(T.prizes,!rev)}</div>
+  <div class="row"><button class="btn" onclick="if(T.deck.length){T.hand.push(T.deck.shift());render()}">Karte ziehen</button><button class="btn g" onclick="if(T.prizes.length){T.hand.push(T.prizes.shift());render()}">Preis nehmen</button></div>
+  <div class="card"><h2>Nächste Karte · Deck: ${T.deck.length}</h2><p class="mut">Spieler = Sicht ohne Kenntnis der Preise. Echt = nur das Deck.</p>${tbl(T.deck,T.prizes,rev)}</div>`;
+}
+function vBatch(){
+  if(cards.length<13)return empty();
+  let h=`<div class="row"><button class="btn" onclick="B=Array.from({length:10},deal);O={};render()">10× Starthand erzeugen</button>${mullBtn()}</div>`;
+  if(!B.length)return h;
+  h+=`<p class="hint">${B.filter(x=>x.hand.some(c=>c.basic)).length}/10 Hände mit Basis-Pokémon · ${B.reduce((a,x)=>a+x.mull,0)} Mulligan(s) insgesamt</p>`;
+  return h+B.map((d,i)=>{
+    const dc=cnt(d.deck),pc=cnt(d.prizes),n=d.deck.length+d.prizes.length;
+    const top=entries.map(e=>({e,p:((dc[e.key]||0)+(pc[e.key]||0))/n})).sort((a,b)=>b.p-a.p).slice(0,4);
+    const b=d.hand.some(c=>c.basic);
+    return`<div class="card"><div class="between"><h2>Test #${i+1}</h2><span class="${b?'ok':'bad'}">${b?'Basis ✓':'Kein Basis'}${d.mull?' · '+d.mull+' Mull.':''}</span></div>
+    <div class="lbl">Starthand</div>${pics(d.hand)}<div class="lbl">Preiskarten</div>${pics(d.prizes)}
+    ${O[i]?'':`<p class="mut">Top nächste Karte: ${top.map(t=>esc(t.e.name)+' '+pct(t.p)).join(' · ')}</p>`}
+    <button class="l" onclick="O[${i}]=!O[${i}];render()">${O[i]?'Wahrscheinlichkeiten ausblenden':'Alle Wahrscheinlichkeiten anzeigen'}</button>${O[i]?tbl(d.deck,d.prizes,true):''}</div>`}).join('');
+}
+function vAna(){
+  if(cards.length<13)return empty();
+  const N=cards.length,bc=cards.filter(c=>c.basic).length,pb=atLeastOne(N,bc,7);
+  const evo=entries.filter(e=>e.from).map(e=>{const n=entries.filter(x=>nz(x.name)===nz(e.from)).reduce((a,x)=>a+x.count,0);return`<div>${e.count}× ${esc(e.name)} ← ${n?n+'× '+esc(e.from):'<span class="bad">'+esc(e.from)+' fehlt im Deck!</span>'}</div>`}).join('');
+  const rows=entries.map(e=>({e,s:atLeastOne(N,e.count,7),p:atLeastOne(N,e.count,6),x:atLeastOne(N,e.count,X)})).sort((a,b)=>b.x-a.x||a.e.name.localeCompare(b.e.name));
+  return`<div class="card"><h2>Eröffnung</h2><div>Basis-Pokémon im Deck: ${bc}</div><div>Basis in Starthand: ${pct(pb)} · Mulligan: ${pct(1-pb)}</div></div>${evo?`<div class="card"><h2>Entwicklungslinien</h2>${evo}</div>`:''}
+  <div class="card"><h2>Mind. 1 Kopie …</h2><div class="between"><span class="mut">… unter den ersten X Karten (X = ${X})</span><span><button class="step" onclick="X=Math.max(7,X-1);render()">−</button> <button class="step" onclick="X=Math.min(cards.length-6,X+1);render()">+</button></span></div>
+  <div class="sc"><table><tr><th>Karte</th><th>Anz.</th><th>Start</th><th>Prize</th><th>X</th></tr>${rows.map(r=>`<tr><td><div class="nm">${r.e.img?`<img class="th" src="${esc(r.e.img)}" loading="lazy" onerror="this.remove()">`:''}<span>${esc(r.e.name)}<small>${esc(sub(r.e))}</small></span></div></td><td>${r.e.count}</td><td>${pct(r.s)}</td><td>${pct(r.p)}</td><td class="hl">${pct(r.x)}</td></tr>`).join('')}</table></div>
+  <p class="mut">Start = in 7 Handkarten · Prize = mind. 1 Kopie unter den 6 Preiskarten</p></div>`;
+}
+let M={},MT=null;
+const mTot=()=>Object.values(M).reduce((a,b)=>a+b,0);
+function mSet(i,d){const e=entries[i];if(!e)return;const v=(M[e.key]||0)+d;if(v<0||v>e.count||mTot()+d>6)return;if(v)M[e.key]=v;else delete M[e.key];MT=null;render()}
+function mRand(){const left={...M},pool=[];cards.forEach(c=>{if(left[c.key]>0)left[c.key]--;else pool.push(c)});
+  const s=shuffle(pool);let n=6-mTot(),i=0;while(n>0&&i<s.length){M[s[i].key]=(M[s[i].key]||0)+1;i++;n--}MT=null;render()}
+function mDeal(){
+  if(mTot()!==6){alert('Wähle zuerst genau 6 Preiskarten.');return}
+  const pr=[],left={...M},rest=[];
+  entries.forEach(e=>{for(let i=0;i<(M[e.key]||0);i++)pr.push(e)});
+  cards.forEach(c=>{if(left[c.key]>0)left[c.key]--;else rest.push(c)});
+  const hb=rest.some(c=>c.basic);let mull=0,s;
+  for(;;){s=shuffle(rest);if(!autoMull||!hb||s.slice(0,7).some(c=>c.basic)||mull>=100)break;mull++}
+  MT={hand:s.slice(0,7),prizes:pr,deck:s.slice(7),mull};render();
+}
+function vPrize(){
+  if(cards.length<13)return empty();
+  const t=mTot();
+  const rows=entries.map((e,i)=>`<tr><td><div class="nm">${e.img?`<img class="th" src="${esc(e.img)}" loading="lazy" onerror="this.remove()">`:''}<span>${esc(e.name)}<small>${esc(sub(e))}</small></span></div></td><td>${e.count}</td><td style="white-space:nowrap"><button class="step" onclick="mSet(${i},-1)">−</button> <b>${M[e.key]||0}</b> <button class="step" onclick="mSet(${i},1)">+</button></td></tr>`).join('');
+  const h=`<div class="card"><div class="between"><h2>Preiskarten festlegen</h2><span class="${t===6?'ok':'mut'}">${t}/6</span></div><p class="mut">Lege fest, welche Karten unter den 6 Preiskarten liegen. Die Starthand wird danach aus den übrigen ${cards.length-t} Karten gezogen.</p><div class="row"><button class="btn g" onclick="M={};MT=null;render()">Zurücksetzen</button><button class="btn g" onclick="mRand()">Rest zufällig</button></div><div class="sc"><table><tr><th>Karte</th><th>Anz.</th><th>Preis</th></tr>${rows}</table></div></div>
+  <div class="row"><button class="btn" onclick="mDeal()">Starthand ziehen</button>${mullBtn()}</div>`;
+  if(!MT)return h;
+  return h+`<div class="card"><h2>Hand (${MT.hand.length})${MT.mull?' · '+MT.mull+' Mulligan(s)':''}</h2>${pics(MT.hand)}${MT.hand.some(c=>c.basic)?'':'<p class="bad">Kein Basis-Pokémon auf der Hand!</p>'}</div>
+  <div class="card"><h2>Preiskarten (6)</h2>${pics(MT.prizes)}</div>
+  <div class="row"><button class="btn" onclick="if(MT.deck.length){MT.hand.push(MT.deck.shift());render()}">Karte ziehen</button></div>
+  <div class="card"><h2>Nächste Karte · Deck: ${MT.deck.length}</h2><p class="mut">Die Preiskarten sind bekannt, deshalb zählt die Spalte „Echt“.</p>${tbl(MT.deck,MT.prizes,true)}</div>`;
+}
+const total=()=>entries.reduce((a,e)=>a+e.count,0);
+function ser(){
+  const g={Pokémon:[],Trainer:[],Energy:[]};entries.forEach(e=>g[e.type].push(e));
+  return['Pokémon','Trainer','Energy'].filter(t=>g[t].length).map(t=>t+': '+g[t].reduce((a,e)=>a+e.count,0)+'\n'+g[t].map(e=>e.count+' '+e.key).join('\n')).join('\n\n')+'\n\nTotal Cards: '+total();
+}
+function applyDeck(){
+  const y=window.scrollY;deckText=ser();save();parse();T=null;B=[];O={};M={};MT=null;rstG();render();window.scrollTo(0,y);loadImages();
+}
+function dSet(i,d){const e=entries[i];if(!e)return;e.count+=d;if(e.count<=0)entries.splice(i,1);applyDeck()}
+function dAdd(){
+  const el=document.getElementById('addc'),v=(el.value||'').trim();if(!v)return;
+  const t=document.getElementById('addt').value;
+  const m=v.match(/^(\d+)\s*x?\s+(.+)$/i),n=m?+m[1]:1,rest=(m?m[2]:v).trim();
+  const f=entries.find(e=>nz(e.key)===nz(rest));
+  if(f)f.count+=n;else entries.push({key:rest,name:rest,set:'',count:n,type:t});
+  applyDeck();
+}
+function vEdit(){
+  const rows=entries.map((e,i)=>`<tr><td><div class="nm">${e.img?`<img class="th" src="${esc(e.img)}" loading="lazy" onerror="this.remove()">`:''}<span>${esc(e.name)}<small>${esc(sub(e))}</small></span></div></td><td style="white-space:nowrap"><button class="step" onclick="dSet(${i},-1)">−</button> <b>${e.count}</b> <button class="step" onclick="dSet(${i},1)">+</button></td></tr>`).join('');
+  return`<div class="card"><h2>Deck bearbeiten</h2><div class="add"><input id="addc" placeholder="z. B. 1 Abra MEW 63" autocapitalize="none" autocorrect="off" onkeydown="if(event.key==='Enter')dAdd()"><select id="addt"><option>Pokémon</option><option>Trainer</option><option>Energy</option></select><button class="step" style="width:44px" onclick="dAdd()">＋</button></div>${entries.length?`<div class="sc"><table><tr><th>Karte</th><th>Anzahl</th></tr>${rows}</table></div>`:'<p class="mut">Noch keine Karten. Füge oben eine Karte hinzu oder die ganze Deckliste ein.</p>'}</div>`;
+}
+let G=null,GS=[null,null],FS=0,H=[],SEL=null,DV=false,BOT=false,LOG=[],TN=0,WIN=null;
+const SIDE=['Du','Gegner'];
+const TL={grass:'G',fire:'R',water:'W',lightning:'L',psychic:'P',fighting:'F',darkness:'D',metal:'M'};
+const FL=['hand','discard','deck','prizes'];
+const ent=i=>PS[i]?PS[i].entries:[];
+const top=sl=>sl.st[sl.st.length-1];
+const mkSlot=c=>({st:[c],en:[],dmg:0,t:TN});
+const hpOf=c=>(c.cb&&c.cb.hp)||0;
+const hpD=(x,y)=>hpOf(y)-hpOf(x);
+const pz=c=>/^mega\b.*\bex$/i.test(c.name)?3:/(^|\s)ex$/i.test(c.name)?2:1;
+const isBas=c=>c.type==='Pokémon'&&(c.basic||!c.stage);
+const log=t=>{LOG.push(t);if(LOG.length>200)LOG.shift()};
+const slotAt=(g,z,i)=>z==='active'?g.active:g.bench[i];
+function energyType(c){const m=c.name.match(/\{(\w)\}/);if(m)return m[1];const w=c.name.match(/^(?:basic )?(grass|fire|water|lightning|psychic|fighting|darkness|metal)/i);return w?TL[w[1].toLowerCase()]:null}
+function canPay(en,cost){
+  const a={};let w=0;en.forEach(c=>{const t=energyType(c);if(t)a[t]=(a[t]||0)+1;else w++});
+  let need=0;
+  for(const t of(cost||'')){if(t==='C'){need++;continue}if(a[t]>0)a[t]--;else if(w>0)w--;else return false}
+  let rest=w;for(const k in a)rest+=a[k];return rest>=need;
+}
+/* Speichern / Rückgängig */
+const sk=s=>s?{s:s.st.map(c=>c.key),e:s.en.map(c=>c.key),d:s.dmg,t:s.t}:null;
+const zk=g=>g?{active:sk(g.active),bench:g.bench.map(sk),hand:g.hand.map(c=>c.key),discard:g.discard.map(c=>c.key),deck:g.deck.map(c=>c.key),prizes:g.prizes.map(c=>c.key)}:null;
+function fromK(o,i){
+  if(!o)return null;
+  const fe=k=>ent(i).find(e=>e.key===k),ks=a=>(a||[]).map(fe).filter(Boolean);
+  const sf=x=>{if(!x)return null;if(typeof x==='string'){const c=fe(x);return c?mkSlot(c):null}const st=ks(x.s);return st.length?{st,en:ks(x.e),dmg:x.d||0,t:x.t||0}:null};
+  const act=Array.isArray(o.active)?(o.active[0]||null):o.active;
+  return{active:sf(act),bench:(o.bench||[]).map(sf).filter(Boolean),hand:ks(o.hand),discard:ks(o.discard),deck:ks(o.deck),prizes:ks(o.prizes)};
+}
+const snap=()=>{H.push(JSON.stringify({a:zk(GS[0]),b:zk(GS[1]),w:WIN,tn:TN,l:LOG.length}));if(H.length>100)H.shift()};
+function setAll(a,b){GS=[fromK(a,0),fromK(b,1)];if(!GS[FS])FS=GS[0]?0:1;G=GS[FS]}
+function rstG(){G=null;GS=[null,null];H=[];SEL=null;DV=false;WIN=null;TN=0;LOG=[]}
+function rg(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function fUndo(){if(!H.length)return;const x=JSON.parse(H.pop());setAll(x.a,x.b);WIN=x.w==null?null:x.w;TN=x.tn||0;LOG=LOG.slice(0,x.l||0);SEL=null;rg()}
+/* Spielstart */
+function mk(i){
+  const cs=PS[i]?PS[i].cards:[];if(cs.length<13)return null;
+  const hb=cs.some(isBas);let s,mull=0;
+  for(;;){s=shuffle(cs);if(!autoMull||!hb||s.slice(0,7).some(isBas)||mull>=100)break;mull++}
+  return{active:null,bench:[],hand:s.slice(0,7),discard:[],deck:s.slice(13),prizes:s.slice(7,13)};
+}
+function botSetup(){
+  const b=GS[1];if(!b)return;
+  b.hand.filter(isBas).sort(hpD).slice(0,6).forEach((c,i)=>{b.hand.splice(b.hand.indexOf(c),1);if(i===0)b.active=mkSlot(c);else b.bench.push(mkSlot(c))});
+  log('Gegner: Aufbau – '+(b.active?top(b.active).name+' aktiv, '+b.bench.length+' auf der Bank':'kein Basis-Pokémon'));
+}
+function fNew(){GS=[mk(0),mk(1)];if(!GS[FS])FS=GS[0]?0:1;G=GS[FS];H=[];SEL=null;DV=false;WIN=null;TN=0;LOG=[];if(BOT&&GS[1])botSetup();rg()}
+function fSide(i){if(i===FS||!GS[i])return;FS=i;G=GS[i];SEL=null;DV=false;rg()}
+function selC(z,i){SEL=(SEL&&SEL.z===z&&SEL.i===i)?null:{z,i};rg()}
+function selCard(){
+  if(!G||!SEL)return null;
+  if(SEL.z==='active')return G.active?{sl:G.active,c:top(G.active)}:null;
+  if(SEL.z==='bench')return G.bench[SEL.i]?{sl:G.bench[SEL.i],c:top(G.bench[SEL.i])}:null;
+  const c=G[SEL.z]&&G[SEL.z][SEL.i];return c?{c}:null;
+}
+/* Karten bewegen */
+function mv(to,pos){
+  if(!G||!SEL||!FL.includes(SEL.z)||!G[SEL.z][SEL.i])return;
+  if(to===SEL.z&&to!=='deck')return;
+  snap();const[c]=G[SEL.z].splice(SEL.i,1);
+  if(to==='deck'&&pos==='top')G.deck.unshift(c);else G[to].push(c);
+  SEL=null;rg();
+}
+function place(to){
+  const s=selCard();if(!s||s.sl)return;
+  if(to==='active'&&G.active)return;if(to==='bench'&&G.bench.length>=5)return;
+  snap();G[SEL.z].splice(SEL.i,1);const sl=mkSlot(s.c);
+  if(to==='active')G.active=sl;else G.bench.push(sl);
+  log(SIDE[FS]+': '+s.c.name+(to==='active'?' ins Aktive':' auf die Bank'));SEL=null;rg();
+}
+function evolve(z,i,candy){
+  const s=selCard(),sl=slotAt(G,z,i);if(!s||s.sl||!sl)return;
+  if(candy&&!G.hand.some(x=>/^rare candy/i.test(x.name)))return;
+  snap();G[SEL.z].splice(SEL.i,1);
+  if(candy){const k=G.hand.findIndex(x=>/^rare candy/i.test(x.name));G.discard.push(G.hand.splice(k,1)[0])}
+  log(SIDE[FS]+': '+top(sl).name+' → '+s.c.name+(candy?' (Rare Candy)':''));
+  sl.st.push(s.c);sl.ev=TN;SEL=null;rg();
+}
+function attach(z,i){
+  const s=selCard(),sl=slotAt(G,z,i);if(!s||s.sl||!sl)return;
+  snap();G[SEL.z].splice(SEL.i,1);sl.en.push(s.c);log(SIDE[FS]+': '+s.c.name+' an '+top(sl).name);SEL=null;rg();
+}
+function swapFree(i){
+  const sl=G.bench[i];if(!sl)return;snap();
+  if(G.active)G.bench[i]=G.active;else G.bench.splice(i,1);
+  G.active=sl;log(SIDE[FS]+': '+top(sl).name+' ins Aktive');SEL=null;rg();
+}
+function retreat(i){
+  const sl=G.bench[i],a=G.active;if(!sl||!a)return;
+  const rt=(top(a).cb&&top(a).cb.rt)||0;if(a.en.length<rt)return;
+  snap();a.en.splice(0,rt).forEach(c=>G.discard.push(c));
+  G.bench[i]=a;G.active=sl;log(SIDE[FS]+': Rückzug → '+top(sl).name);SEL=null;rg();
+}
+function dmgAdj(d){const s=selCard();if(!s||!s.sl)return;snap();s.sl.dmg=Math.max(0,s.sl.dmg+d);rg()}
+function autoPromote(side){
+  const g=GS[side];if(!g||g.active||!g.bench.length)return;
+  let bi=0,bv=-1;g.bench.forEach((s,i)=>{const v=hpOf(top(s))-s.dmg;if(v>bv){bv=v;bi=i}});
+  g.active=g.bench.splice(bi,1)[0];log(SIDE[side]+': '+top(g.active).name+' ins Aktive');
+}
+function koSlot(side,z,i,np){
+  const g=GS[side],o=GS[1-side],sl=slotAt(g,z,i);if(!sl)return;
+  const nm=top(sl).name,n=pz(top(sl));
+  sl.st.concat(sl.en).forEach(c=>g.discard.push(c));
+  if(z==='active')g.active=null;else g.bench.splice(i,1);
+  if(!np){
+    const t=o.prizes.splice(0,n);t.forEach(c=>o.hand.push(c));
+    log(SIDE[side]+': '+nm+' ausgeschaltet – '+SIDE[1-side]+' nimmt '+t.length+' Preiskarte'+(t.length===1?'':'n'));
+    if(!o.prizes.length&&WIN===null){WIN=1-side;log(SIDE[1-side]+' gewinnt (alle Preiskarten genommen)')}
+  }else log(SIDE[side]+': '+nm+' abgelegt');
+  if(!g.active&&WIN===null){
+    if(g.bench.length){if(side===1&&BOT)autoPromote(1)}
+    else{WIN=1-side;log(SIDE[side]+' hat keine Pokémon mehr – '+SIDE[1-side]+' gewinnt')}
+  }
+}
+function koSel(np){if(!SEL||!G||!selCard())return;snap();koSlot(FS,SEL.z,SEL.i,np);SEL=null;rg()}
+function doAttack(side,ai){
+  const g=GS[side],o=GS[1-side];if(!g||!o||!g.active)return;
+  const t=top(g.active),a=((t.cb&&t.cb.atk)||[])[ai];if(!a)return;
+  if(!o.active){log(SIDE[side]+': '+t.name+' – '+a.n+' (kein Ziel)');return}
+  const dt=top(o.active);let d=a.d,wk='';
+  if(d>0&&dt.cb&&t.cb&&dt.cb.wk.some(x=>x&&t.cb.ty.includes(x))){d*=2;wk=' (Schwäche ×2)'}
+  o.active.dmg+=d;
+  log(SIDE[side]+': '+t.name+' – '+a.n+(d?': '+d+' Schaden'+wk:' (kein Schaden, Effekt nicht abgebildet)'));
+  const hp=hpOf(dt);if(hp&&o.active.dmg>=hp)koSlot(1-side,'active',0,false);
+}
+function doAtk(ai){if(!G||WIN!==null)return;snap();doAttack(FS,ai);SEL=null;rg()}
+function fDraw(){if(!G||!G.deck.length)return;snap();G.hand.push(G.deck.shift());SEL=null;rg()}
+function fShuf(){if(!G)return;snap();G.deck=shuffle(G.deck);SEL=null;rg()}
+/* Bot */
+function botTurn(ns){
+  const b=GS[1];if(!b||!GS[0]||WIN!==null)return;
+  if(!ns)snap();
+  TN++;log('— Gegner-Zug —');
+  if(!b.deck.length){WIN=0;log('Gegner kann nicht ziehen – Du gewinnst');return}
+  b.hand.push(b.deck.shift());
+  if(!b.active){
+    if(b.bench.length)autoPromote(1);
+    else{const i=b.hand.findIndex(isBas);if(i<0){WIN=0;log('Gegner hat kein Pokémon – Du gewinnst');return}b.active=mkSlot(b.hand.splice(i,1)[0]);log('Gegner: '+top(b.active).name+' ins Aktive')}
+  }
+  b.hand.filter(isBas).sort(hpD).forEach(c=>{if(b.bench.length<5){b.hand.splice(b.hand.indexOf(c),1);b.bench.push(mkSlot(c));log('Gegner: '+c.name+' auf die Bank')}});
+  const slots=()=>[b.active,...b.bench].filter(Boolean);
+  b.hand.filter(c=>c.type==='Pokémon'&&c.from&&c.stage&&!/^basic/i.test(c.stage)).forEach(c=>{
+    const sl=slots().find(x=>x.t<TN&&x.ev!==TN&&nz(top(x).name)===nz(c.from));
+    if(sl){b.hand.splice(b.hand.indexOf(c),1);log('Gegner: '+top(sl).name+' → '+c.name);sl.st.push(c);sl.ev=TN}
+  });
+  const ei=b.hand.findIndex(c=>c.type==='Energy');
+  if(ei>=0){
+    const c=b.hand[ei];let best=null,bs=-1;
+    slots().forEach(sl=>{const atk=(top(sl).cb&&top(sl).cb.atk)||[];
+      const before=atk.some(a=>a.d&&canPay(sl.en,a.c)),after=atk.some(a=>a.d&&canPay(sl.en.concat([c]),a.c));
+      const sc=(after&&!before?10:0)+(sl===b.active?2:0)+(after?1:0);if(sc>bs){bs=sc;best=sl}});
+    b.hand.splice(ei,1);best.en.push(c);log('Gegner: '+c.name+' an '+top(best).name);
+  }
+  const bestAtk=sl=>((top(sl).cb&&top(sl).cb.atk)||[]).map((a,i)=>({a,i})).filter(x=>x.a.d&&canPay(sl.en,x.a.c)).sort((x,y)=>y.a.d-x.a.d)[0];
+  if(b.active&&!bestAtk(b.active)){
+    const bi=b.bench.findIndex(x=>bestAtk(x)),rt=(top(b.active).cb&&top(b.active).cb.rt)||0;
+    if(bi>=0&&b.active.en.length>=rt){
+      b.active.en.splice(0,rt).forEach(c=>b.discard.push(c));
+      const n=b.bench.splice(bi,1)[0];b.bench.push(b.active);b.active=n;log('Gegner: Rückzug → '+top(n).name);
+    }
+  }
+  if(b.active){const x=bestAtk(b.active);if(x)doAttack(1,x.i);else log('Gegner: kein Angriff möglich')}
+}
+function endTurn(){
+  if(!G||WIN!==null)return;snap();
+  if(BOT&&GS[1])botTurn(true);
+  const p=GS[0];
+  if(WIN===null&&p){if(p.deck.length){p.hand.push(p.deck.shift());log('Du ziehst eine Karte')}else{WIN=1;log('Du kannst nicht ziehen – Gegner gewinnt')}}
+  SEL=null;rg();
+}
+/* Speichern */
+const SV_K='tcg_saves';
+const getSv=()=>{try{return JSON.parse(localStorage.getItem(SV_K))||[]}catch(_){return[]}};
+const putSv=a=>{try{localStorage.setItem(SV_K,JSON.stringify(a))}catch(_){}};
+function fSave(){
+  if(!G)return;
+  const n=(document.getElementById('svn').value||'').trim()||('Stand '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}));
+  const a=getSv();a.unshift({n,a:zk(GS[0]),b:zk(GS[1]),s:FS,w:WIN,tn:TN,l:LOG.slice(-30)});putSv(a.slice(0,20));rg();
+}
+function fLoad(i){
+  const x=getSv()[i];if(!x)return;
+  if(G)snap();else H=[];
+  FS=x.s||0;if(x.g)setAll(x.g,null);else setAll(x.a,x.b);
+  WIN=x.w==null?null:x.w;TN=x.tn||0;LOG=x.l||[];SEL=null;rg();
+}
+function fDel(i){const a=getSv();a.splice(i,1);putSv(a);rg()}
+/* Ansicht */
+function zonePics(z,hidden,idx){
+  const a=G[z],ids=idx||a.map((_,i)=>i);
+  if(!ids.length)return'<p class="mut">leer</p>';
+  return'<div class="pics">'+ids.map(i=>{const c=a[i],on=SEL&&SEL.z===z&&SEL.i===i;
+    const inner=hidden?'?':(c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" onerror="this.parentNode.textContent=this.alt">`:esc(c.name));
+    return`<div class="pic${hidden?' back':''}${on?' sel':''}" onclick="selC('${z}',${i})">${inner}</div>`}).join('')+'</div>';
+}
+function slotPic(sl,on,click){
+  const t=top(sl),hp=hpOf(t);
+  const tag=(hp?Math.max(0,hp-sl.dmg)+'/'+hp+' HP':'HP ?')+' · ⚡'+sl.en.length+(sl.st.length>1?' · ×'+sl.st.length:'');
+  const inner=(t.img?`<img src="${esc(t.img)}" alt="${esc(t.name)}" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(t.name))+`<span class="tag">${tag}</span>`;
+  return`<div class="pic${on?' sel':''}" ${click?`onclick="${click}"`:''}>${inner}</div>`;
+}
+function vSaves(){
+  const a=getSv();
+  return`<div class="card"><h2>Spielstände</h2>${G?`<div class="add"><input id="svn" placeholder="Name (optional)"><button class="step" style="width:auto;padding:0 12px" onclick="fSave()">Speichern</button></div>`:''}${a.length?a.map((x,i)=>`<div class="between" style="padding:4px 0;border-top:1px solid var(--ln)"><span>${esc(x.n)}</span><span><button class="l" onclick="fLoad(${i})">Laden</button> <button class="l" onclick="fDel(${i})">✕</button></span></div>`).join(''):'<p class="mut">Noch keine gespeichert.</p>'}</div>`;
+}
+function vBar(){
+  const s=selCard();if(!s)return'';
+  const c=s.c,b=(l,f,d)=>`<button class="btn g mv" ${d?'disabled':''} onclick="${f}">${l}</button>`;
+  const T=[];if(G.active)T.push(['active',0,G.active,'Aktiv']);G.bench.forEach((x,i)=>T.push(['bench',i,x,'Bank '+(i+1)]));
+  let h='';
+  if(!s.sl){
+    const isP=c.type==='Pokémon',isE=c.type==='Energy',evo=isP&&c.from&&!/^basic/i.test(c.stage||'');
+    if(isBas(c)){h+=b('→ Aktiv',"place('active')",!!G.active)+b('→ Bank',"place('bench')",G.bench.length>=5)}
+    if(evo)T.forEach(([z,i,sl,n])=>{if(nz(top(sl).name)===nz(c.from))h+=b('Entwickeln: '+n,`evolve('${z}',${i})`)});
+    if(isP&&/stage 2/i.test(c.stage||'')&&G.hand.some(x=>/^rare candy/i.test(x.name)))T.forEach(([z,i,sl,n])=>{const t=top(sl);if(t.basic||/^basic/i.test(t.stage||''))h+=b('Rare Candy: '+n,`evolve('${z}',${i},1)`)});
+    if(isE)T.forEach(([z,i,sl,n])=>{h+=b('⚡ '+n,`attach('${z}',${i})`)});
+    [['hand','Hand'],['discard','Ablage']].forEach(([z,n])=>{if(z!==SEL.z)h+=b(n,`mv('${z}')`)});
+    h+=b('Deck oben',"mv('deck','top')")+b('Deck unten',"mv('deck','bottom')");
+  }else{
+    const t=top(s.sl),atk=(t.cb&&t.cb.atk)||[];
+    if(SEL.z==='active'){
+      atk.forEach((a,i)=>{h+=b(esc(a.n)+(a.d?' '+a.d:''),`doAtk(${i})`,!canPay(s.sl.en,a.c)||WIN!==null)});
+      G.bench.forEach((x,i)=>{h+=b('Rückzug → Bank '+(i+1),`retreat(${i})`,s.sl.en.length<((t.cb&&t.cb.rt)||0))});
+    }else h+=b(G.active?'↔ Aktiv tauschen':'→ Aktiv',`swapFree(${SEL.i})`);
+    h+=b('+10',"dmgAdj(10)")+b('+30',"dmgAdj(30)")+b('−10',"dmgAdj(-10)")+b('K.o.',"koSel(false)")+b('Ablegen',"koSel(true)");
+  }
+  return`<div class="bar"><b>${esc(c.name)}</b>${h}</div>`;
+}
+function vField(){
+  const can=[0,1].map(i=>(PS[i]?PS[i].cards.length:0)>=13);
+  if(!can[0]&&!can[1])return empty();
+  let h=`<div class="row"><button class="btn" onclick="fNew()">Neues Spiel</button><button class="btn g" onclick="BOT=!BOT;rg()">Bot: ${BOT?'an':'aus'}</button>${mullBtn()}</div>`;
+  if(!can[1])h+='<p class="mut">Für einen Gegner füge oben unter „Gegner-Deck“ ein zweites Deck ein.</p>';
+  if(!G)return h+'<p class="hint">Tippe auf „Neues Spiel“: Beide Decks bekommen 7 Handkarten und 6 Preiskarten. Basis-Pokémon legst du selbst ins Aktive und auf die Bank, beim Bot geschieht das automatisch.</p>'+vSaves();
+  const o=GS[1-FS];
+  const hd=(t,n,x)=>`<div class="between"><h2>${t} (${n})</h2>${x||''}</div>`;
+  const sec=(t,z,x,body)=>`<div class="card">${hd(t,G[z].length,x)}${body}</div>`;
+  if(WIN!==null)h+=`<div class="card"><h2 class="${WIN===0?'ok':'bad'}">${WIN===0?'Du gewinnst!':'Gegner gewinnt'}</h2></div>`;
+  h+=`<div class="seg">${[0,1].map(i=>`<button class="${i===FS?'on':''}" ${GS[i]?'':'disabled'} onclick="fSide(${i})">${SIDE[i]}</button>`).join('')}</div>`;
+  h+=`<div class="row"><button class="btn g" onclick="fUndo()" ${H.length?'':'disabled'}>↶ Zurück (${H.length})</button><button class="btn g" onclick="fDraw()">Ziehen</button><button class="btn g" onclick="fShuf()">Mischen</button></div>`;
+  if(BOT&&GS[1])h+=`<div class="row"><button class="btn" onclick="endTurn()">Zug beenden → Bot spielt</button></div>`;
+  if(o){const sl=[o.active,...o.bench].filter(Boolean);
+    h+=`<div class="card">${hd(SIDE[1-FS]+': Aktiv & Bank',sl.length)}<p class="mut">Preise ${o.prizes.length} · Hand ${o.hand.length} · Deck ${o.deck.length}</p>${sl.length?'<div class="pics sm">'+sl.map(x=>slotPic(x)).join('')+'</div>':'<p class="mut">leer</p>'}</div>`}
+  h+=`<div class="card">${hd('Aktiv',G.active?1:0)}${G.active?'<div class="pics">'+slotPic(G.active,SEL&&SEL.z==='active',"selC('active')")+'</div>':'<p class="mut">leer – wähle ein Basis-Pokémon aus der Hand</p>'}</div>`;
+  h+=`<div class="card">${hd('Bank',G.bench.length)}${G.bench.length?'<div class="pics">'+G.bench.map((x,i)=>slotPic(x,SEL&&SEL.z==='bench'&&SEL.i===i,`selC('bench',${i})`)).join('')+'</div>':'<p class="mut">leer</p>'}</div>`;
+  h+=sec('Hand','hand','',zonePics('hand'));
+  h+=sec('Deck','deck',`<button class="l" onclick="DV=!DV;rg()">${DV?'Verbergen':'Ansehen'}</button>`,DV?zonePics('deck',false,G.deck.map((_,i)=>i).sort((x,y)=>G.deck[x].name.localeCompare(G.deck[y].name))):`<p class="mut">${G.deck.length} Karten, die oberste ist unbekannt.</p>`);
+  h+=sec('Preise','prizes','',zonePics('prizes',true));
+  h+=sec('Ablage','discard','',zonePics('discard'));
+  h+=`<div class="card"><h2>Protokoll</h2><div class="mut" style="white-space:pre-wrap">${LOG.length?esc(LOG.slice(-14).join('\n')):'noch leer'}</div></div>`;
+  return h+vSaves()+vBar();
+}
+const stTxt=()=>cards.length?cards.length+' Karten'+(cards.length===60?' ✓':' (Deck sollte 60 haben)'):'Noch kein Deck eingefügt';
+const stCls=()=>cards.length===60?'ok':cards.length?'bad':'mut';
+function vDeck(){
+  return`<button class="btn" style="width:100%;margin-bottom:10px" onclick="pasteDeck()">📋 Deckliste einfügen</button>
+  <div class="card"><h2 id="st" class="${stCls()}">${stTxt()}</h2><div class="mut" id="st2"></div><div class="mut bad" id="st3"></div></div>
+  ${vEdit()}
+  <div class="lbl">Deckliste (PTCGL-Format) – oder hier hineinkopieren</div>
+  <textarea id="dk" rows="12" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Deckliste aus Pokémon TCG Live hier einfügen …" oninput="onDeck(this.value)">${esc(deckText)}</textarea>
+  <div class="lbl">Basis-Pokémon manuell ergänzen (optional, sonst automatisch erkannt)</div>
+  <textarea id="bas" rows="2" placeholder="z. B. Froakie, Budew" oninput="basicsText=this.value;save();parse();upd()">${esc(basicsText)}</textarea>`;
+}
+let dt;
+function onDeck(v){deckText=v;M={};MT=null;rstG();save();parse();upd();clearTimeout(dt);dt=setTimeout(loadImages,700)}
+async function pasteDeck(){
+  try{const t=await navigator.clipboard.readText();if(!t||!t.trim())throw new Error('leer');deckText=t;save();parse();T=null;B=[];O={};M={};MT=null;rstG();render();loadImages()}
+  catch(e){const el=document.getElementById('dk');if(el){el.focus();el.select()}alert('Direktes Einfügen wird hier blockiert oder die Zwischenablage ist leer. Das Feld ist markiert: Strg+V (am Handy: lange drücken → Einfügen).')}
+}
+function upd(){const s=document.getElementById('st');if(s){s.className=stCls();s.textContent=stTxt()}stat();if(tab==='Analyse')refresh()}
+const desk=()=>window.matchMedia('(min-width:900px)').matches;
+let lastD=desk();
+function main(){return tab==='Test'?vTest():tab==='10×'?vBatch():tab==='Analyse'?vAna():tab==='Preise'?vPrize():tab==='Spielfeld'?vField():vDeck()}
+function render(){
+  const d=desk();if(d&&tab==='Deck')tab='Test';
+  const ts=d?TABS.filter(t=>t!=='Deck'):TABS;
+  document.getElementById('slots').innerHTML=[0,1].map(i=>`<button class="${i===cur?'on':''}" onclick="switchSlot(${i})">${i?'Gegner-Deck':'Mein Deck'} (${i===cur?cards.length:(PS[i]?PS[i].cards.length:0)})</button>`).join('');
+  document.getElementById('nav').innerHTML=ts.map(t=>`<button class="${t===tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('');
+  document.getElementById('app').innerHTML=d?`<div class="grid"><aside><h2>Deckliste</h2>${vDeck()}</aside><section id="mn">${main()}</section></div>`:main();
+  stat();
+}
+window.addEventListener('resize',()=>{const d=desk();if(d!==lastD){lastD=d;render()}});
+PS[1]=parseFor(DS[1].t,DS[1].b);parse();if(!cards.length)tab='Deck';render();if(cards.length||PS[1].cards.length)loadImages();
+</script>
+</body>
+</html>
